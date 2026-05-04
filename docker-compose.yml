@@ -1,0 +1,41 @@
+services:
+  server:
+    build: .
+    container_name: transfer-py
+    ports:
+      - "80:8000"
+    environment:
+      - APP_MAX_FILE_SIZE_MB=1024
+      - APP_EXP_SEC=1209600
+      - APP_DB_URI=postgresql://transfer_user:transfer_pass@db:5432/transfer_db
+    volumes:
+      - uploads:/app/uploads
+    networks:
+      - db-vault
+      - pub
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: transfer-db
+    environment:
+      - POSTGRES_USER=transfer_user
+      - POSTGRES_PASSWORD=transfer_pass
+      - POSTGRES_DB=transfer_db
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - db-vault
+    restart: unless-stopped
+
+volumes:
+  uploads:
+  db-data:
+
+networks:
+  db-vault:
+    internal: true
+  pub:
+    name: transfer-network
